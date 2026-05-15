@@ -1,0 +1,59 @@
+/* Controls for Instagram — Safari Extension Styles */
+
+.ig-ctrl-wrapper {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ig-ctrl-track:hover {
+  height: 6px !important;
+  background: rgba(255, 255, 255, 0.3) !important;
+}
+
+.ig-ctrl-track:hover .ig-ctrl-thumb {
+  display: block !important;
+}
+
+.ig-ctrl-btn {
+  opacity: 0.85;
+  transition: opacity 0.15s;
+}
+
+.ig-ctrl-btn:hover {
+  opacity: 1;
+}
+
+.ig-ctrl-volume {
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 2px;
+  outline: none;
+}
+
+.ig-ctrl-volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: white;
+  cursor: pointer;
+}
+
+.ig-ctrl-volume::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: white;
+  border: none;
+  cursor: pointer;
+}
+
+/* Hide Instagram's own overlay controls that conflict */
+div[role="button"][aria-label*="mute" i],
+div[role="button"][aria-label*="audio" i],
+div[role="button"][aria-label*="sound" i] {
+  display: none !important;
+}

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Controls for Instagram</title>
+  <style>
+    body {
+      width: 220px;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13px;
+      color: #262626;
+      margin: 0;
+    }
+    h3 {
+      margin: 0 0 12px;
+      font-size: 15px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    label {
+      font-size: 12px;
+    }
+    input[type="range"] {
+      width: 80px;
+    }
+    .hint {
+      font-size: 11px;
+      color: #8e8e8e;
+      margin-top: 12px;
+      line-height: 1.4;
+    }
+    kbd {
+      background: #f0f0f0;
+      border-radius: 3px;
+      padding: 1px 4px;
+      font-size: 10px;
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+  <h3>🎬 Controls for Instagram</h3>
+
+  <div class="row">
+    <label>Громкость</label>
+    <input type="range" id="volume" min="0" max="100" value="50">
+  </div>
+
+  <div class="row">
+    <label>Скорость</label>
+    <select id="speed" style="width:80px">
+      <option value="0.5">0.5×</option>
+      <option value="0.75">0.75×</option>
+      <option value="1" selected>1×</option>
+      <option value="1.25">1.25×</option>
+      <option value="1.5">1.5×</option>
+      <option value="2">2×</option>
+    </select>
+  </div>
+
+  <p class="hint">
+    <kbd>←</kbd><kbd>→</kbd> перемотка 5с<br>
+    <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> перемотка 10с<br>
+    <kbd>Space</kbd> пауза/плей<br>
+    <kbd>↑</kbd><kbd>↓</kbd> громкость<br>
+    <kbd>M</kbd> mute
+  </p>
+
+  <p style="font-size:10px;color:#ccc;margin-top:12px;">v1.0 — Safari</p>
+
+  <script src="popup.js"></script>
+</body>
+</html>
