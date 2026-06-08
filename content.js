@@ -106,8 +106,16 @@
 
   // ── Controller UI (injected per video) ──────────────────────
   function createController(video) {
+    const isStory = location.pathname.startsWith("/stories");
+    const isFeed = !location.pathname.startsWith("/reels") && !isStory;
     const wrapper = createEl("div", {
-      class: "ig-ctrl-wrapper",
+      class: [
+        "ig-ctrl-wrapper",
+        isStory ? "ig-ctrl-wrapper--stories" : "",
+        isFeed ? "ig-ctrl-wrapper--feed" : "",
+      ]
+        .filter(Boolean)
+        .join(" "),
       style: {
         position: "absolute",
         bottom: "0",
@@ -245,13 +253,13 @@
       STATE.muted = false;
       btnMute.textContent = "🔊";
       updateVolume(video);
+      removeIgOverlays();
       saveSettings();
     });
 
     // Speed button
-    const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
-    let speedIdx = speeds.indexOf(STATE.playbackSpeed);
-    if (speedIdx === -1) speedIdx = 2;
+    const speeds = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
+    const speedMenuOrder = [2, 1.5, 1.25, 1, 0.75, 0.5, 0.25];
 
     const btnSpeed = createEl("button", {
       class: "ig-ctrl-btn",
@@ -268,24 +276,202 @@
         textAlign: "center",
       },
     });
-    btnSpeed.textContent = speeds[speedIdx] + "×";
+
+    function syncSpeedButton() {
+      btnSpeed.textContent = STATE.playbackSpeed + "×";
+    }
+
+    syncSpeedButton();
     btnSpeed.addEventListener("click", (e) => {
       e.stopPropagation();
       e.preventDefault();
-      speedIdx = (speedIdx + 1) % speeds.length;
-      STATE.playbackSpeed = speeds[speedIdx];
+      toggleSpeedMenu();
+    });
+
+    const speedMenu = createEl("div", {
+      class: "ig-ctrl-speed-menu",
+      style: {
+        position: "absolute",
+        display: "none",
+        flexDirection: "column",
+        alignItems: "stretch",
+        gap: "2px",
+        zIndex: "100",
+        pointerEvents: "auto",
+        background: "rgba(0,0,0,0.72)",
+        border: "1px solid rgba(255,255,255,0.24)",
+        borderRadius: "8px",
+        padding: "4px",
+        backdropFilter: "blur(8px)",
+        WebkitBackdropFilter: "blur(8px)",
+      },
+    });
+
+    function setSpeed(speed) {
+      STATE.playbackSpeed = speed;
       video.playbackRate = STATE.playbackSpeed;
-      btnSpeed.textContent = STATE.playbackSpeed + "×";
+      syncSpeedButton();
+      removeIgOverlays();
       saveSettings();
+    }
+
+    function syncSpeedMenu() {
+      speedMenu.querySelectorAll("button").forEach((button) => {
+        const isActive = Number(button.dataset.speed) === STATE.playbackSpeed;
+        button.style.background = isActive
+          ? "rgba(255,255,255,0.24)"
+          : "transparent";
+        button.style.fontWeight = isActive ? "700" : "500";
+      });
+    }
+
+    function closeSpeedMenu() {
+      speedMenu.style.display = "none";
+    }
+
+    function toggleSpeedMenu() {
+      if (speedMenu.style.display === "flex") {
+        closeSpeedMenu();
+        return;
+      }
+
+      syncSpeedMenu();
+      speedMenu.style.display = "flex";
+      const buttonRect = btnSpeed.getBoundingClientRect();
+      const wrapperRect = wrapper.getBoundingClientRect();
+      speedMenu.style.left =
+        buttonRect.left - wrapperRect.left + buttonRect.width / 2 + "px";
+      speedMenu.style.bottom = "42px";
+      speedMenu.style.transform = "translateX(-50%)";
+    }
+
+    speedMenuOrder.forEach((speed) => {
+      const option = createEl("button", {
+        class: "ig-ctrl-speed-option",
+        "data-speed": String(speed),
+        style: {
+          background: "transparent",
+          border: "none",
+          color: "white",
+          cursor: "pointer",
+          fontSize: "12px",
+          lineHeight: "1",
+          minWidth: "44px",
+          padding: "5px 8px",
+          borderRadius: "5px",
+          fontFamily: "system-ui",
+          textAlign: "center",
+        },
+      });
+      option.textContent = speed + "×";
+      option.addEventListener("click", (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        setSpeed(speed);
+        closeSpeedMenu();
+      });
+      speedMenu.appendChild(option);
+    });
+
+    // Fullscreen button
+    const btnFullscreen = createEl("button", {
+      class: "ig-ctrl-btn",
+      title: "Fullscreen",
+      style: {
+        background: "none",
+        border: "none",
+        color: "white",
+        cursor: "pointer",
+        fontSize: "14px",
+        padding: "2px 4px",
+        lineHeight: "1",
+        fontFamily: "system-ui",
+      },
+    });
+    btnFullscreen.textContent = "⛶";
+    btnFullscreen.addEventListener("click", (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.();
+      } else if (video.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
+      } else if (video.requestFullscreen) {
+        video.requestFullscreen().catch(() => {
+          if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+        });
+      } else if (video.webkitRequestFullscreen) {
+        video.webkitRequestFullscreen();
+      }
+    });
+
+    // Picture-in-Picture button
+    const btnPip = createEl("button", {
+      class: "ig-ctrl-btn",
+      title: "Picture in Picture",
+      style: {
+        background: "none",
+        border: "none",
+        color: "white",
+        cursor: "pointer",
+        fontSize: "13px",
+        padding: "2px 4px",
+        lineHeight: "1",
+        fontFamily: "system-ui",
+      },
+    });
+    btnPip.textContent = "PiP";
+
+    const supportsPip =
+      "pictureInPictureEnabled" in document ||
+      typeof video.webkitSetPresentationMode === "function";
+    if (!supportsPip) {
+      btnPip.style.display = "none";
+    }
+
+    btnPip.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+
+      try {
+        if (document.pictureInPictureElement === video) {
+          await document.exitPictureInPicture();
+        } else if (
+          document.pictureInPictureEnabled &&
+          typeof video.requestPictureInPicture === "function"
+        ) {
+          await video.requestPictureInPicture();
+        } else if (typeof video.webkitSetPresentationMode === "function") {
+          const mode =
+            video.webkitPresentationMode === "picture-in-picture"
+              ? "inline"
+              : "picture-in-picture";
+          video.webkitSetPresentationMode(mode);
+        }
+      } catch (_) {}
     });
 
     row.appendChild(btnPlay);
     row.appendChild(btnMute);
     row.appendChild(volSlider);
     row.appendChild(btnSpeed);
+    row.appendChild(btnFullscreen);
+    row.appendChild(btnPip);
 
     wrapper.appendChild(barTrack);
     wrapper.appendChild(row);
+    wrapper.appendChild(speedMenu);
+
+    [barTrack, row, btnPlay, btnMute, volSlider, btnSpeed, btnFullscreen, btnPip, speedMenu].forEach((el) => {
+      ["pointerdown", "mousedown", "touchstart", "click", "dblclick"].forEach(
+        (eventName) => {
+          el.addEventListener(eventName, (e) => {
+            e.stopPropagation();
+          });
+        }
+      );
+    });
 
     // ── Progress bar interaction ───────────────────────────────
     let dragging = false;
@@ -448,6 +634,7 @@
         updateProgress();
         video.volume = STATE.volume;
         video.playbackRate = STATE.playbackSpeed;
+        syncSpeedButton();
       }
     );
     video.addEventListener("play", () => {
@@ -455,6 +642,7 @@
       video.volume = STATE.volume;
       video.muted = STATE.muted;
       video.playbackRate = STATE.playbackSpeed;
+      syncSpeedButton();
     });
     video.addEventListener("pause", () => {
       btnPlay.textContent = "▶";
@@ -466,8 +654,11 @@
     // Cleanup
     const cleanup = () => {
       document.removeEventListener("keydown", onKeydown);
+      document.removeEventListener("click", closeSpeedMenu);
       video.removeEventListener("timeupdate", updateProgress);
     };
+
+    document.addEventListener("click", closeSpeedMenu);
 
     return { wrapper, cleanup, updateProgress };
   }
@@ -596,13 +787,22 @@
       'div[role="button"][aria-label*="mute" i]',
       'div[role="button"][aria-label*="audio" i]',
       'div[role="button"][aria-label*="sound" i]',
+      'button[aria-label*="mute" i]',
+      'button[aria-label*="audio" i]',
+      'button[aria-label*="sound" i]',
       'svg[aria-label="Audio" i]',
       'svg[aria-label="Toggle audio" i]',
+      'svg[aria-label*="mute" i]',
+      'svg[aria-label*="sound" i]',
     ];
     selectors.forEach((sel) => {
       try {
         document.querySelectorAll(sel).forEach((el) => {
           el.style.display = "none";
+          const overlay = el.closest('div[role="button"], button');
+          if (overlay && !overlay.closest(".ig-ctrl-wrapper")) {
+            overlay.style.display = "none";
+          }
         });
       } catch (_) {}
     });

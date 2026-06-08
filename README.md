@@ -1,75 +1,113 @@
-# Controls for Instagram — Safari Extension
+# Controls for Instagram - Safari Extension
 
-Добавляет прогресс-бар, контроль громкости и скорости воспроизведения к видео в Instagram (Reels, Stories, лента).
+Safari Web Extension that adds practical HTML5 video controls to Instagram videos: Reels, Stories, and feed posts.
 
-## Возможности
+This project is a Safari fork/adaptation of the Chrome extension [Controls for Instagram Videos](https://chromewebstore.google.com/detail/controls-for-instagram-vi/eigfbedabacomcacemdnkelnlhgbiacn). It is not affiliated with Instagram, Meta, Safari, Apple, or the original Chrome extension author.
 
-- Прогресс-бар с перемоткой (клик/тач)
-- Громкость: ползунок + mute (кнопка M)
-- Скорость: 0.5× / 0.75× / 1× / 1.25× / 1.5× / 2×
-- Защита от клика: видео не уводит в пост при паузе
-- Авто-определение активного Reels (на остальные накладывается mute)
-- Клавиатурные сокращения:
-  - ← → перемотка 5с
-  - Shift + ← → перемотка 10с
-  - Space пауза/плей
-  - ↑ ↓ громкость
-  - M mute
+## Screenshots
 
-## Сборка для Safari
+| Popup settings | Feed controls |
+| --- | --- |
+| ![Popup settings](docs/screenshots/popup-settings.png) | ![Feed speed menu](docs/screenshots/feed-speed-menu.png) |
 
-### Способ 1: Через Xcode (рекомендуемый)
+| Stories controls | Picture in Picture |
+| --- | --- |
+| ![Stories speed menu](docs/screenshots/stories-speed-menu.png) | ![Picture in Picture](docs/screenshots/picture-in-picture.png) |
+
+![Safari host app](docs/screenshots/host-app.png)
+
+## Features
+
+- Progress bar with click and drag seeking
+- Play and pause button
+- Volume slider and mute toggle
+- Playback speed menu: 0.25x, 0.5x, 0.75x, 1x, 1.25x, 1.5x, 2x
+- Fullscreen button
+- Picture in Picture button
+- Works on Instagram feed videos, Reels, and Stories
+- Keeps the selected volume, mute state, and playback speed across videos
+- Reduces conflicts with Instagram's own mute/audio overlays
+- Blocks accidental click-through navigation around videos
+- Keyboard shortcuts:
+  - Left / Right: seek 5 seconds
+  - Shift + Left / Right: seek 10 seconds
+  - Space: play / pause
+  - Up / Down: volume
+  - M: mute
+
+## Install for Development
+
+Requirements:
+
+- macOS
+- Xcode installed
+- Safari
+
+Convert the WebExtension into an Xcode Safari Extension App:
 
 ```bash
-# Установить конвертер (один раз)
-xcode-select --install
-sudo xcode-select -s /Applications/Xcode.app
+xcrun safari-web-extension-converter /path/to/ig-safari-extension
+```
 
-# Сконвертировать web-расширение в проект Xcode
-xcrun safari-web-extension-converter /путь/к/ig-safari-extension
+Open the generated Xcode project:
 
-# Открыть сгенерированный проект в Xcode
+```bash
 open Controls-for-Instagram.xcodeproj
 ```
 
-В Xcode:
-1. Выбрать target "Controls for Instagram (macOS)" или "(iOS)"
-2. Нажать Build (⌘B)
-3. В Safari: Develop → Allow Unsigned Extensions
-4. Safari → Preferences → Extensions → включить
+In Xcode:
 
-### Способ 2: Ручная сборка
+1. Select the macOS app target.
+2. Run or build the app.
+3. Open Safari.
+4. Enable `Develop -> Allow Unsigned Extensions`.
+5. Open `Safari -> Settings -> Extensions`.
+6. Enable `Controls for Instagram`.
 
-1. Открыть Xcode → New Project → Safari Extension App
-2. Выбрать язык Swift, назвать "Controls for Instagram"
-3. Заменить содержимое папки `Resources/` файлами из этого репозитория
-4. Build и Run
+Open [instagram.com](https://www.instagram.com/) and play a video.
 
-### Способ 3: Быстрая загрузка (для разработки)
+## Quick Local Build
 
-1. В Safari включить Develop menu: Preferences → Advanced → "Show Develop menu"
-2. Develop → Allow Unsigned Extensions
-3. Preferences → Extensions → включить расширение
-4. Для перезагрузки: просто перезапустить Safari
+To keep generated files outside the source tree, build into a separate folder:
 
-## Структура
-
-```
-ig-safari-extension/
-├── manifest.json    # Safari Web Extension manifest (v3)
-├── content.js       # Основной content script (vanilla JS)
-├── style.css        # Стили контролов
-├── popup.html       # Всплывающее окно расширения
-├── popup.js         # Логика попапа
-├── icons/           # Иконки (48, 96, 128)
-└── README.md
+```bash
+mkdir -p build-safari
+cd build-safari
+xcrun safari-web-extension-converter --macos-only --no-open ..
 ```
 
-## Отличия от Chrome-версии
+Generated Xcode projects and DerivedData are ignored by Git.
 
-Оригинальное расширение использует React + Plasmo framework.
-Эта версия — чистый ванильный JS без зависимостей:
-- Не требует Node.js, npm, сборщиков
-- Работает напрямую как Safari Web Extension
-- Автоматически адаптируется под Reels / Stories / ленту
-- Убирает индикаторы громкости самого Instagram
+## Project Structure
+
+```text
+manifest.json    Safari Web Extension manifest v3
+content.js       Main content script injected into instagram.com
+style.css        Styles for injected controls
+popup.html       Extension toolbar popup
+popup.js         Popup settings logic
+icons/           Extension icons
+docs/            README screenshots and supporting docs
+```
+
+## No Build Step
+
+The extension source is intentionally simple:
+
+- Vanilla JavaScript
+- No React
+- No npm dependencies
+- No bundler
+- No generated code required for the WebExtension source
+
+Xcode is only needed to package and run it as a Safari extension.
+
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+This Safari adaptation is released under the MIT License. See [LICENSE](LICENSE).
+
+Please also read [NOTICE.md](NOTICE.md) for attribution and trademark notes.

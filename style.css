@@ -6,6 +6,14 @@
   -webkit-user-select: none;
 }
 
+.ig-ctrl-wrapper--stories {
+  bottom: 62px !important;
+}
+
+.ig-ctrl-wrapper--feed {
+  bottom: 12px !important;
+}
+
 .ig-ctrl-track:hover {
   height: 6px !important;
   background: rgba(255, 255, 255, 0.3) !important;

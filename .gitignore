@@ -1,0 +1,16 @@
+.DS_Store
+
+# Safari/Xcode generated output
+build-safari/
+DerivedData/
+*.xcarchive
+
+# Xcode user-local files
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+
+# Logs and temporary files
+*.log
+tmp/
+temp/
